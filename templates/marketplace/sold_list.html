@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} - ReMarket{% endblock %}
+
+{% block content %}
+  <h1>{{ page_title }}</h1>
+
+  <div class="grid">
+    {% for item in listings %}
+      <div class="card">
+        <div>
+          {% if item.image %}
+            <img src="{{ item.image.url }}" alt="{{ item.title }}" style="width: 100%; height: 180px; object-fit: cover; border-radius: 10px; margin-bottom: 12px;">
+          {% endif %}
+          <h3><a href="{% url 'marketplace:listing_detail' item.pk %}">{{ item.title }}</a></h3>
+          <p>{{ item.description }}</p>
+          <p>
+            <span class="badge badge-sold">SOLD</span>
+            <span class="price-now">${{ item.effective_price }}</span>
+            <span class="badge">{{ item.category.name }}</span>
+          </p>
+        </div>
+        <small>
+          Seller: {{ item.seller.email }}
+          {% if item.buyer %} | Buyer: {{ item.buyer.email }}{% endif %}
+        </small>
+      </div>
+    {% empty %}
+      <p>No sold items yet.</p>
+    {% endfor %}
+  </div>
+{% endblock %}

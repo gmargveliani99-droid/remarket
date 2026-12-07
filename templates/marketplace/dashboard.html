@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - ReMarket{% endblock %}
+
+{% block content %}
+  <h1>My Dashboard</h1>
+  <p><strong>Email:</strong> {{ user.email }}</p>
+
+  <h2>My Listings</h2>
+  {% for item in my_listings %}
+    <div class="card">
+      <a href="{% url 'marketplace:listing_detail' item.pk %}"><strong>{{ item.title }}</strong></a>
+      <span class="badge">{{ item.get_status_display }}</span>
+      <span class="price-now">${{ item.effective_price }}</span>
+      <a href="{% url 'marketplace:listing_update' item.pk %}" class="btn btn-secondary">Edit</a>
+      <a href="{% url 'marketplace:listing_delete' item.pk %}" class="btn btn-danger">Delete</a>
+    </div>
+  {% empty %}
+    <p>You have not created any listings yet. <a href="{% url 'marketplace:listing_create' %}">Create one</a>.</p>
+  {% endfor %}
+
+  <h2>My Purchases</h2>
+  {% for item in my_purchases %}
+    <div class="card">
+      <a href="{% url 'marketplace:listing_detail' item.pk %}"><strong>{{ item.title }}</strong></a>
+      — bought for <span class="price-now">${{ item.effective_price }}</span> from {{ item.seller.email }}
+    </div>
+  {% empty %}
+    <p>No purchases yet.</p>
+  {% endfor %}
+
+  <h2>Recent Activity</h2>
+  <ul>
+    {% for log in recent_logs %}
+      <li>{{ log.created_at|date:"Y-m-d H:i" }} — {{ log.message }}</li>
+    {% empty %}
+      <li>No activity recorded yet.</li>
+    {% endfor %}
+  </ul>
+{% endblock %}

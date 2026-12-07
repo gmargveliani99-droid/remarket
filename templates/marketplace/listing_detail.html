@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}{{ listing.title }} - ReMarket{% endblock %}
+
+{% block content %}
+  <div class="panel" style="max-width: 720px;">
+    <h1>{{ listing.title }}</h1>
+
+    <p>
+      {% if listing.status == "SOLD" %}
+        <span class="badge badge-sold">SOLD</span>
+      {% else %}
+        <span class="badge badge-active">ACTIVE</span>
+      {% endif %}
+      {% if listing.is_discounted %}
+        <span class="badge badge-discount">Discounted</span>
+      {% endif %}
+      <span class="badge">{{ listing.category.name }}</span>
+      {% for tag in listing.tags.all %}
+        <span class="badge">#{{ tag.name }}</span>
+      {% endfor %}
+    </p>
+
+    {% if listing.image %}
+      <img src="{{ listing.image.url }}" alt="{{ listing.title }}" style="width: 100%; max-height: 380px; object-fit: cover; border-radius: 12px; margin: 12px 0 16px;">
+    {% endif %}
+
+    <p>{{ listing.description }}</p>
+
+    <p>
+      {% if listing.is_discounted %}
+        <span class="price-old">${{ listing.price }}</span>
+        <span class="price-now">${{ listing.discount_price }}</span>
+      {% else %}
+        <span class="price-now">${{ listing.price }}</span>
+      {% endif %}
+    </p>
+
+    <p style="font-size: 14px; color: var(--muted);">
+      <strong>Seller:</strong> {{ listing.seller.email }}
+      {% if listing.buyer %}
+        <br><strong>Buyer:</strong> {{ listing.buyer.email }}
+      {% endif %}
+    </p>
+
+    <div style="margin: 18px 0; display: flex; gap: 10px; flex-wrap: wrap;">
+      {% if user.is_authenticated %}
+        {% if listing.status == "ACTIVE" and listing.seller != user %}
+          <form method="post" action="{% url 'marketplace:listing_buy' listing.pk %}">
+            {% csrf_token %}
+            <button type="submit">Buy Now (${{ listing.effective_price }})</button>
+          </form>
+        {% endif %}
+        {% if listing.seller == user %}
+          <a href="{% url 'marketplace:listing_update' listing.pk %}" class="btn btn-secondary">Edit</a>
+          <a href="{% url 'marketplace:listing_delete' listing.pk %}" class="btn btn-danger">Delete</a>
+        {% endif %}
+      {% else %}
+        <a href="{% url 'users:login' %}" class="btn">Login to Buy or List</a>
+      {% endif %}
+    </div>
+
+    <h2>Activity Log</h2>
+    <ul style="padding-left: 18px; margin: 0;">
+      {% for log in logs %}
+        <li style="margin-bottom: 6px; font-size: 14px;">{{ log.created_at|date:"Y-m-d H:i" }} — {{ log.message }}</li>
+      {% empty %}
+        <li style="font-size: 14px;">No activity yet.</li>
+      {% endfor %}
+    </ul>
+  </div>
+{% endblock %}

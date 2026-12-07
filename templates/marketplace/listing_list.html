@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}{{ page_title }} - ReMarket{% endblock %}
+
+{% block content %}
+  <h1>{{ page_title }}</h1>
+
+  <form method="get" class="filter-bar">
+    <label for="category" style="margin: 0; white-space: nowrap;">Category:</label>
+    <select name="category" id="category" onchange="this.form.submit()">
+      <option value="">All Categories</option>
+      {% for cat in categories %}
+        <option value="{{ cat.slug }}" {% if selected_category == cat.slug %}selected{% endif %}>
+          {{ cat.name }}
+        </option>
+      {% endfor %}
+    </select>
+    {% if selected_category %}
+      <a href="?" class="btn btn-secondary">Reset</a>
+    {% endif %}
+  </form>
+
+  <div class="grid">
+    {% for item in listings %}
+      <div class="card">
+        <div>
+          {% if item.image %}
+            <img src="{{ item.image.url }}" alt="{{ item.title }}" style="width: 100%; height: 180px; object-fit: cover; border-radius: 10px; margin-bottom: 12px;">
+          {% endif %}
+          <h3><a href="{% url 'marketplace:listing_detail' item.pk %}">{{ item.title }}</a></h3>
+          <p>{{ item.description }}</p>
+          <p>
+            {% if item.is_discounted %}
+              <span class="price-old">${{ item.price }}</span>
+              <span class="price-now">${{ item.discount_price }}</span>
+              <span class="badge badge-discount">Discounted</span>
+            {% else %}
+              <span class="price-now">${{ item.price }}</span>
+            {% endif %}
+            <span class="badge">{{ item.category.name }}</span>
+            {% for tag in item.tags.all %}
+              <span class="badge">#{{ tag.name }}</span>
+            {% endfor %}
+          </p>
+        </div>
+        <small>Seller: {{ item.seller.email }}</small>
+      </div>
+    {% empty %}
+      <p>No items found.</p>
+    {% endfor %}
+  </div>
+{% endblock %}
